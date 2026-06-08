@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydraGlow — Smart Bottle</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep: #020d1a;
+    --abyss: #040f20;
+    --atlantic: #0a2540;
+    --ocean: #0e3a6b;
+    --current: #1a5fa8;
+    --tide: #2180d6;
+    --foam: #5fb3f5;
+    --mist: #a8d8f8;
+    --shore: #e8f4fd;
+    --gold: #c8a96e;
+    --gold-light: #e8c98e;
+    --white: #ffffff;
+    --text-dim: rgba(168,216,248,0.6);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--shore);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── OCEAN BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 120% 60% at 20% 10%, rgba(10,37,64,0.8) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 80% at 80% 90%, rgba(26,95,168,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 40% at 60% 40%, rgba(14,58,107,0.4) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── ANIMATED WAVES ── */
+  .wave-bg {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 300px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    opacity: 0.12;
+  }
+  .wave-bg svg { width: 200%; animation: waveMove 12s linear infinite; }
+  .wave-bg svg:nth-child(2) { animation: waveMove 18s linear infinite reverse; opacity: 0.6; margin-top: -60px; }
+  @keyframes waveMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4rem 5%;
+    background: rgba(2,13,26,0.75);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(91,179,245,0.08);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--foam); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mist);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--foam); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 7rem 5% 4rem;
+    gap: 4rem;
+  }
+  .hero-text { max-width: 560px; }
+  .hero-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--foam);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 36px; height: 1px;
+    background: var(--foam);
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 6vw, 6rem);
+    font-weight: 300;
+    line-height: 1.0;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--foam);
+  }
+  .hero-desc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text-dim);
+    max-width: 420px;
+    margin-bottom: 2.5rem;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: linear-gradient(135deg, var(--tide), var(--current));
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 1rem 2rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .hero-cta:hover {
+    background: linear-gradient(135deg, var(--foam), var(--tide));
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(33,128,214,0.4);
+  }
+  .hero-price-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 1.5rem;
+    padding: 1rem 1.5rem;
+    border: 1px solid rgba(91,179,245,0.3);
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+  .hero-price-badge small {
+    font-size: 0.7rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dim);
+    display: block;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── BOTTLE SHOWCASE ── */
+  .hero-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  .bottle-featured {
+    width: 280px;
+    height: auto;
+    border-radius: 8px;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 30px 80px rgba(33,128,214,0.4));
+    animation: floatBottle 4s ease-in-out infinite;
+  }
+  @keyframes floatBottle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-16px); }
+  }
+  .hero-glow {
+    position: absolute;
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(33,128,214,0.25) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulseGlow 4s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  /* ── SECTION BASE ── */
+  section { position: relative; z-index: 1; }
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--foam);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--white);
+  }
+
+  /* ── FEATURES ── */
+  .features {
+    padding: 6rem 5%;
+    background: linear-gradient(180deg, transparent 0%, rgba(4,15,32,0.7) 50%, transparent 100%);
+  }
+  .features-header { text-align: center; margin-bottom: 4rem; }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .feature-card {
+    background: rgba(10,37,64,0.5);
+    border: 1px solid rgba(91,179,245,0.12);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--foam), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-card:hover {
+    background: rgba(14,58,107,0.6);
+    border-color: rgba(91,179,245,0.3);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(10,37,64,0.5);
+  }
+  .feature-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .feature-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--foam);
+    margin-bottom: 0.5rem;
+  }
+  .feature-card p {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* ── PRODUCTS ── */
+  .products { padding: 6rem 5%; }
+  .products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3.5rem;
+  }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5rem;
+    max-width: 1200px;
+  }
+  .product-card {
+    background: rgba(4,15,32,0.6);
+    border: 1px solid rgba(91,179,245,0.1);
+    overflow: hidden;
+    transition: all 0.4s;
+    cursor: pointer;
+  }
+  .product-card:hover {
+    border-color: rgba(91,179,245,0.4);
+    transform: translateY(-8px);
+    box-shadow: 0 30px 60px rgba(2,13,26,0.6);
+  }
+  .product-img-wrap {
+    background: rgba(255,255,255,0.97);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 260px;
+    overflow: hidden;
+    position: relative;
+  }
+  .product-img-wrap img {
+    height: 230px;
+    width: auto;
+    object-fit: contain;
+    transition: transform 0.5s;
+  }
+  .product-card:hover .product-img-wrap img { transform: scale(1.07); }
+  .product-info { padding: 1.4rem; }
+  .product-color-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+  .product-color-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--white);
+    margin: 0.4rem 0 0.8rem;
+  }
+  .product-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+  .product-buy {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.65rem;
+    background: rgba(33,128,214,0.15);
+    border: 1px solid rgba(33,128,214,0.4);
+    color: var(--foam);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .product-buy:hover {
+    background: var(--tide);
+    border-color: var(--tide);
+    color: white;
+  }
+
+  /* ── DIVIDER ── */
+  .ocean-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(91,179,245,0.25), var(--foam), rgba(91,179,245,0.25), transparent);
+    margin: 0 auto;
+    max-width: 900px;
+  }
+
+  /* ── FOUNDERS ── */
+  .founders { padding: 6rem 5%; }
+  .founders-header { text-align: center; margin-bottom: 4rem; }
+  .founders-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .founder-card {
+    background: rgba(10,37,64,0.4);
+    border: 1px solid rgba(91,179,245,0.12);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+  .founder-card:hover {
+    border-color: rgba(91,179,245,0.35);
+    background: rgba(14,58,107,0.4);
+    transform: translateY(-6px);
+  }
+  .founder-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 1.5rem;
+    background: linear-gradient(135deg, var(--ocean), var(--tide));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--white);
+    border: 2px solid rgba(91,179,245,0.3);
+  }
+  .founder-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+  .founder-role {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--foam);
+  }
+  .founder-line {
+    width: 40px; height: 1px;
+    background: rgba(91,179,245,0.3);
+    margin: 1.2rem auto;
+  }
+  .founder-desc {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  /* ── CONTACT ── */
+  .contact {
+    padding: 6rem 5%;
+    background: rgba(4,15,32,0.5);
+  }
+  .contact-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .contact-info h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem;
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+  }
+  .contact-info p {
+    color: var(--text-dim);
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+  }
+  .contact-detail {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 1rem 1.2rem;
+    background: rgba(10,37,64,0.4);
+    border: 1px solid rgba(91,179,245,0.12);
+  }
+  .contact-detail-icon { font-size: 1.2rem; }
+  .contact-detail-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .contact-detail-value {
+    font-size: 0.9rem;
+    color: var(--foam);
+    font-weight: 500;
+  }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-form input, .contact-form textarea {
+    background: rgba(10,37,64,0.4);
+    border: 1px solid rgba(91,179,245,0.15);
+    color: var(--shore);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.9rem 1.2rem;
+    outline: none;
+    transition: border-color 0.3s;
+    resize: none;
+  }
+  .contact-form input::placeholder, .contact-form textarea::placeholder { color: rgba(168,216,248,0.3); }
+  .contact-form input:focus, .contact-form textarea:focus { border-color: rgba(91,179,245,0.5); }
+  .contact-form textarea { height: 120px; }
+  .contact-submit {
+    background: linear-gradient(135deg, var(--ocean), var(--tide));
+    border: none;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 1rem 2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    align-self: flex-start;
+  }
+  .contact-submit:hover {
+    background: linear-gradient(135deg, var(--tide), var(--foam));
+    box-shadow: 0 10px 30px rgba(33,128,214,0.35);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid rgba(91,179,245,0.1);
+    padding: 3rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background: rgba(2,13,26,0.8);
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--white);
+  }
+  .footer-logo span { color: var(--foam); }
+  .footer-tagline {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+  }
+  .footer-copy {
+    font-size: 0.75rem;
+    color: rgba(168,216,248,0.35);
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--deep); }
+  ::-webkit-scrollbar-thumb { background: var(--current); border-radius: 2px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; text-align: center; }
+    .hero-visual { order: -1; }
+    .features-grid { grid-template-columns: repeat(3, 1fr); }
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+    .founders-grid { grid-template-columns: 1fr; max-width: 400px; }
+    .contact-inner { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Wave Background -->
+<div class="wave-bg">
+  <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,60 C180,100 360,20 540,60 C720,100 900,20 1080,60 C1260,100 1440,20 1440,60 L1440,120 L0,120 Z" fill="#2180d6"/>
+  </svg>
+  <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,80 C200,40 400,100 600,70 C800,40 1000,90 1200,60 C1300,45 1380,80 1440,70 L1440,120 L0,120 Z" fill="#0e3a6b"/>
+  </svg>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Hydra<span>Glow</span></a>
+  <ul class="nav-links">
+    <li><a href="#features">Fitur</a></li>
+    <li><a href="#products">Produk</a></li>
+    <li><a href="#founders">Tim Kami</a></li>
+    <li><a href="#contact">Kontak</a></li>
+  </ul>
+  <a href="#products" class="hero-cta" style="font-size:0.72rem; padding:0.65rem 1.4rem;">Beli Sekarang</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">Smart Bottle · Inovasi Terkini</div>
+    <h1 class="hero-title">
+      Hidrasi<br>
+      <em>Cerdas</em><br>
+      Setiap Hari
+    </h1>
+    <p class="hero-desc">
+      HydraGlow Smart Bottle hadir dengan teknologi pelacak hidrasi, LED indikator warna, dan koneksi aplikasi — merancang gaya hidup sehat yang lebih cerdas dan modern.
+    </p>
+    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:1rem;">
+      <a href="#products" class="hero-cta">Lihat Koleksi ↓</a>
+      <div class="hero-price-badge">
+        <div>
+          <small>Mulai dari</small>
+          Rp 450.000
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-glow"></div>
+    <img src="/mnt/user-data/uploads/2810.jpg" alt="HydraGlow Smart Bottle" class="bottle-featured">
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-header">
+    <div class="section-label">Teknologi Unggulan</div>
+    <h2 class="section-title">Dirancang untuk<br><em style="font-style:italic; color:var(--foam)">Performa Terbaik</em></h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🌡️</span>
+      <h3>Temperature Detection</h3>
+      <p>Sensor suhu presisi memantau panas/dingin minumanmu secara real-time</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🏃</span>
+      <h3>Activity Tracking</h3>
+      <p>Accelerometer bawaan melacak aktivitasmu & menyesuaikan target hidrasi</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💡</span>
+      <h3>Smart LED Reminder</h3>
+      <p>Cahaya LED warna-warni mengingatkanmu untuk minum tepat waktu</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📱</span>
+      <h3>App Connection</h3>
+      <p>Sinkronisasi dengan aplikasi HydraGlow untuk statistik lengkap & notifikasi</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🌿</span>
+      <h3>Eco-Friendly Material</h3>
+      <p>Dibuat dari bahan ramah lingkungan berkualitas tinggi, bebas BPA</p>
+    </div>
+  </div>
+</section>
+
+<div class="ocean-divider"></div>
+
+<!-- PRODUCTS -->
+<section class="products" id="products">
+  <div class="products-header">
+    <div>
+      <div class="section-label">Koleksi Eksklusif</div>
+      <h2 class="section-title">Pilih Warnamu</h2>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-family:'Cormorant Garamond',serif; font-size:1rem; color:var(--text-dim);">750ml · Smart Bottle</div>
+      <div style="font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:700; color:var(--gold-light);">Rp 450.000</div>
+    </div>
+  </div>
+  <div class="products-grid">
+
+    <!-- Space Black -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="/mnt/user-data/uploads/2810.jpg" alt="Space Black">
+      </div>
+      <div class="product-info">
+        <div>
+          <span class="product-color-dot" style="background:#2a2a2a; border:1px solid #555;"></span>
+          <span class="product-color-name">Space Black</span>
+        </div>
+        <div class="product-name">HydraGlow Black</div>
+        <div class="product-price">Rp 450.000</div>
+        <button class="product-buy">Tambah ke Keranjang</button>
+      </div>
+    </div>
+
+    <!-- Steel Silver -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="/mnt/user-data/uploads/2820.jpg" alt="Steel Silver">
+      </div>
+      <div class="product-info">
+        <div>
+          <span class="product-color-dot" style="background:#c0c0c0;"></span>
+          <span class="product-color-name">Steel Silver</span>
+        </div>
+        <div class="product-name">HydraGlow Silver</div>
+        <div class="product-price">Rp 450.000</div>
+        <button class="product-buy">Tambah ke Keranjang</button>
+      </div>
+    </div>
+
+    <!-- Ocean Blue -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="/mnt/user-data/uploads/2816.jpg" alt="Ocean Blue">
+      </div>
+      <div class="product-info">
+        <div>
+          <span class="product-color-dot" style="background:#1a5fa8;"></span>
+          <span class="product-color-name">Ocean Blue</span>
+        </div>
+        <div class="product-name">HydraGlow Blue</div>
+        <div class="product-price">Rp 450.000</div>
+        <button class="product-buy">Tambah ke Keranjang</button>
+      </div>
+    </div>
+
+    <!-- Forest Green -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="/mnt/user-data/uploads/2814.jpg" alt="Forest Green">
+      </div>
+      <div class="product-info">
+        <div>
+          <span class="product-color-dot" style="background:#2d7a3a;"></span>
+          <span class="product-color-name">Forest Green</span>
+        </div>
+        <div class="product-name">HydraGlow Green</div>
+        <div class="product-price">Rp 450.000</div>
+        <button class="product-buy">Tambah ke Keranjang</button>
+      </div>
+    </div>
+
+    <!-- Rose Gold -->
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="/mnt/user-data/uploads/2812.jpg" alt="Rose Gold">
+      </div>
+      <div class="product-info">
+        <div>
+          <span class="product-color-dot" style="background:#c8857a;"></span>
+          <span class="product-color-name">Rose Gold</span>
+        </div>
+        <div class="product-name">HydraGlow Rose</div>
+        <div class="product-price">Rp 450.000</div>
+        <button class="product-buy">Tambah ke Keranjang</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="ocean-divider"></div>
+
+<!-- FOUNDERS -->
+<section class="founders" id="founders">
+  <div class="founders-header">
+    <div class="section-label">Di Balik HydraGlow</div>
+    <h2 class="section-title">Para Co-Founder</h2>
+    <p style="color:var(--text-dim); margin-top:1rem; font-size:0.95rem; max-width:500px; margin-left:auto; margin-right:auto;">
+      Tiga visioner yang menyatukan teknologi, desain, dan semangat hidup sehat dalam satu produk inovatif.
+    </p>
+  </div>
+  <div class="founders-grid">
+    <div class="founder-card">
+      <div class="founder-avatar">D</div>
+      <div class="founder-name">Dustin Fernando</div>
+      <div class="founder-role">Co-Founder & CEO</div>
+      <div class="founder-line"></div>
+      <p class="founder-desc">Visioner di balik strategi bisnis HydraGlow, mendorong inovasi produk dan pertumbuhan brand di pasar global.</p>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">J</div>
+      <div class="founder-name">Jeacueline Valleri</div>
+      <div class="founder-role">Co-Founder & COO</div>
+      <div class="founder-line"></div>
+      <p class="founder-desc">Pemimpin operasional yang memastikan setiap botol HydraGlow diproduksi dengan standar kualitas tertinggi.</p>
+    </div>
+    <div class="founder-card">
+      <div class="founder-avatar">L</div>
+      <div class="founder-name">Laura Angela</div>
+      <div class="founder-role">Co-Founder & CTO</div>
+      <div class="founder-line"></div>
+      <p class="founder-desc">Arsitek teknologi di balik sensor pintar dan ekosistem aplikasi HydraGlow yang terus berkembang.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <div class="contact-info">
+      <div class="section-label">Hubungi Kami</div>
+      <h2>Siap Mulai<br>Perjalanan<br><em style="font-style:italic; color:var(--foam)">Hidrasimu?</em></h2>
+      <p>Ada pertanyaan tentang produk, pemesanan, atau kerjasama? Tim HydraGlow siap membantu kamu.</p>
+      <div class="contact-detail">
+        <span class="contact-detail-icon">✉️</span>
+        <div>
+          <div class="contact-detail-label">Email</div>
+          <div class="contact-detail-value">hydraglow@gmail.com</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <span class="contact-detail-icon">📞</span>
+        <div>
+          <div class="contact-detail-label">WhatsApp / Telepon</div>
+          <div class="contact-detail-value">0822-5103-7853</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="contact-form">
+        <input type="text" placeholder="Nama Lengkap">
+        <input type="email" placeholder="Alamat Email">
+        <input type="text" placeholder="Subjek">
+        <textarea placeholder="Pesan kamu..."></textarea>
+        <button class="contact-submit">Kirim Pesan →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Hydra<span>Glow</span></div>
+    <div class="footer-tagline">Smart Bottle · Hidrasi Cermat, Hidup Sehat</div>
+  </div>
+  <div style="text-align:center;">
+    <div style="color:var(--text-dim); font-size:0.8rem; margin-bottom:0.3rem;">hydraglow@gmail.com</div>
+    <div style="color:var(--text-dim); font-size:0.8rem;">0822-5103-7853</div>
+  </div>
+  <div class="footer-copy">© 2026 HydraGlow. All rights reserved.</div>
+</footer>
+
+</body>
+</html>
